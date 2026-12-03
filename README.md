@@ -115,7 +115,7 @@ Open <http://localhost:5173>. Vite proxies `/api` to the Worker on 8787.
 | --- | --- |
 | `npm run dev` | Both servers |
 | `npm run dev:web` / `npm run dev:api` | One server at a time |
-| `npm test` | 1,145 assertion sites in 104 groups, over the pure layer |
+| `npm test` | 1,147 assertion sites in 104 groups, over the pure layer |
 | `npm run check` | 11 guards: syntax, scope, primitives, strays, the pixel grid, the audit's remedies, prompt drift, component gaps, render proofs, the figures in this file, rule coverage |
 | `npm run build` | Production build |
 | `npm run db:migrate:local` | Apply migrations locally |
@@ -364,7 +364,7 @@ Every render check has been broken on purpose on a fixture page, and a guard ref
 
 The HTML examples carry the same stylesheet the preview uses, container queries included. A developer opens the same page you saw. Every value sits in a `:root` block rather than baked into rules.
 
-A default document emits about **175 kB** of `DESIGN.md`. It opens with a map of itself, computed from the assembled text rather than written by hand: **30,100 words** across **10 sections**, which of them are read in full, which are looked up as you build, and what share of the file each one is. **Components is 58%** of it and a lookup table. A reader who does not know that reads it linearly, or gives up inside it.
+A default document emits about **175 kB** of `DESIGN.md`. It opens with a map of itself, computed from the assembled text rather than written by hand: **30,300 words** across **10 sections**, which of them are read in full, which are looked up as you build, and what share of the file each one is. **Components is 59%** of it and a lookup table. A reader who does not know that reads it linearly, or gives up inside it.
 
 ### Import Reference
 

@@ -2316,7 +2316,7 @@ line('\n- prompt construction -')
     ['the dark alias serves what reassignment cannot', ['reach for it only when you need the dark value']],
     ['the sample pages are flat in the root', ['pages in the package root']],
     ['a placeholder and disabled text are different requirements', ['not the same colour, because they are not the same requirement']],
-    ['a baseline is measured with font metrics, not a rectangle', ['measure a baseline with font metrics, never with a rectangle', 'fontboundingboxascent']],
+    ['a baseline is measured in painted whole pixels, not a rectangle or a font metric', ['measure a baseline in **painted whole pixels**, never with a rectangle and never with raw font metrics', '>= 128']],
     ['a row is checked by counting distinct baselines', ['count the distinct values']],
     /* Situations, not components. Each of these came from building the screen
        and finding the rule had nowhere to be read. A component gets a gallery
@@ -9321,8 +9321,12 @@ line('\n- the payload as a build guide -')
     'it takes its rectangle from the element OWN text, and returns null when there is none')
   assert(!/getBoundingClientRect/.test(band),
     'never from a rectangle edge, which is where a text-less wrapper reports its baseline')
-  assert(/fontBoundingBoxAscent/.test(band) && /actualBoundingBoxAscent/.test(band),
-    'and both lines come from font metrics, which a rectangle cannot give you')
+  assert(/inkAbove\(cs\)/.test(band) && !/actualBoundingBox/.test(band),
+    'the cap line comes from painted pixels, never a font metric')
+  assert(/Math\.round\(/.test(band) && /\* dpr\) \/ dpr/.test(band),
+    'and the baseline is snapped to a whole device pixel')
+  const ink = VSRC.slice(VSRC.indexOf('function inkAbove'), VSRC.indexOf('function capBand'))
+  assert(/>= 128/.test(ink), 'a pixel counts as ink only at half coverage or more')
 
   /* `textRect` walks direct TEXT NODES through a Range, so it measures ink.
      Its own comment states the direct-only rule, which is a separate decision

@@ -458,17 +458,52 @@ function hasWords (el) {
   return false
 }
 
-/* The cap line and the baseline of an element's own text, from font metrics.
-   A rectangle cannot give you either one. */
+/* PAINTED WHOLE PIXELS, never font metrics. Draw an H in the element's own
+   font at the device pixel ratio and scan it. A pixel counts as painted at
+   half coverage or more (alpha 128 of 255); a fainter fringe is not ink.
+   Returns the painted height above the baseline, in CSS px. */
+function inkAbove (cs) {
+  const dpr = window.devicePixelRatio || 1
+  const size = parseFloat(cs.fontSize) || 16
+  const c = inkAbove.c || (inkAbove.c = document.createElement('canvas'))
+  const w = Math.ceil(size * 2 * dpr) + 8, h = Math.ceil(size * 3 * dpr)
+  const base = Math.round(size * 2 * dpr)
+  c.width = w; c.height = h
+  const x = c.getContext('2d', { willReadFrequently: true })
+  x.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + (size * dpr) + 'px ' + cs.fontFamily
+  x.textBaseline = 'alphabetic'
+  x.fillStyle = '#000'
+  /* FOUR SUB-PIXEL POSITIONS, the tallest wins. Canvas places glyphs at
+     sub-pixel x and the page snaps them. Measured: an 11px Consolas H drawn
+     at one x split each stem over two columns at alpha 109, so only the
+     crossbar counted and the cap read 3px short. */
+  let best = 0
+  for (const off of [0, 0.25, 0.5, 0.75]) {
+    x.clearRect(0, 0, w, h)
+    x.fillText('H', 4 + off, base)
+    const d = x.getImageData(0, 0, w, h).data
+    let top = -1
+    for (let y = 0; y < h && top < 0; y++) {
+      for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] >= 128) { top = y; break }
+    }
+    if (top >= 0) best = Math.max(best, (base - top) / dpr)
+  }
+  return best
+}
+
+/* The cap line and the baseline of an element's own text. A rectangle cannot
+   give you either one. The baseline is the text's top plus the font ascent,
+   snapped to a whole device pixel, because the browser paints on whole pixels.
+   The cap line is the top painted row of an H above that baseline. */
 function capBand (el) {
   const t = textRect(el)
   if (!t) return null
   const cs = getComputedStyle(el)
+  const dpr = window.devicePixelRatio || 1
   const ctx = capBand.ctx || (capBand.ctx = document.createElement('canvas').getContext('2d'))
   ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily
-  const m = ctx.measureText('H')
-  const baseline = t.top + m.fontBoundingBoxAscent
-  return { cap: baseline - m.actualBoundingBoxAscent, baseline, lines: t.rects }
+  const baseline = Math.round((t.top + ctx.measureText('H').fontBoundingBoxAscent) * dpr) / dpr
+  return { cap: baseline - inkAbove(cs), baseline, lines: t.rects }
 }
 
 /* The nearest ancestor that states a horizontal padding, and its padding box.
